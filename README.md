@@ -7,7 +7,7 @@
 [![Demo Data Included](https://img.shields.io/badge/Demo%20Data-Included-16a34a)](https://github.com/stanwu/saas-erp-vwms/releases/latest)
 [![Ready to Try](https://img.shields.io/badge/Ready%20to%20Try-Zip%20Includes%20Sample%20Data-f59e0b)](https://github.com/stanwu/saas-erp-vwms/releases/latest)
 
-A lightweight virtual warehouse management system built with **FastAPI + SQLite**. It manages multi-tier warehouses, virtual stock pools, cross-warehouse stock views, stock movements, inter-warehouse loans, 3PL consignment inventory, and role-based access for warehouse teams and partners.
+A lightweight virtual warehouse management system built with **FastAPI + SQLite**. It manages multi-tier warehouses, virtual stock pools, cross-warehouse stock views, stock movements, inter-warehouse loans, 3PL consignment inventory, and role-based access for warehouse teams and partners, and is designed to work alongside [saas-erp-ims](https://github.com/stanwu/saas-erp-ims) and [saas-erp-pim](https://github.com/stanwu/saas-erp-pim).
 
 This project was substantially implemented and documented with Codex.
 
