@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% set is_edit = warehouse is not none %}
-{% block title %}{% if is_edit %}{{ t("common.edit") }} {{ warehouse.name }}{% else %}{{ t("warehouses.new") }}{% endif %} — ERP VWMS{% endblock %}
+{% block title %}{% if is_edit %}{{ t("common.edit") }} {{ warehouse.name }}{% else %}{{ t("warehouses.new") }}{% endif %} — Stanis VWMS{% endblock %}
 {% block content %}
 <div class="d-flex align-items-center gap-2 mb-4">
   <a href="/warehouses" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>

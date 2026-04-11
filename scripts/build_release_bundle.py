@@ -32,7 +32,7 @@ fi
 .venv/bin/pip install -r requirements.txt
 .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8001
 """
-    env_example = """VWMS_APP_NAME=ERP VWMS
+    env_example = """VWMS_APP_NAME=Stanis VWMS
 VWMS_SECRET_KEY=change-me-in-production
 VWMS_CSRF_SECRET=change-me-in-production
 VWMS_DATABASE_URL=sqlite:///./erp_vwms.db
@@ -41,7 +41,7 @@ VWMS_ADMIN_PASSWORD=admin@12345
 VWMS_SEED_DEMO_DATA=true
 VWMS_ENV=development
 """
-    quick_start = """# ERP VWMS Release Bundle
+    quick_start = """# Stanis VWMS Release Bundle
 
 This package includes a seeded `erp_vwms.db` so the first run already contains demo warehouses,
 virtual stock pools, products, stock levels, stock movements, loans, partners, and consignments.

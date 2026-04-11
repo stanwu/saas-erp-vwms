@@ -17,7 +17,7 @@ INSECURE_CSRF_SECRETS = {
 
 class Settings:
     def __init__(self) -> None:
-        self.app_name = os.getenv("VWMS_APP_NAME", "ERP VWMS")
+        self.app_name = os.getenv("VWMS_APP_NAME", "Stanis VWMS")
         self.secret_key = os.getenv("VWMS_SECRET_KEY", "dev-secret-key-change-in-prod")
         self.csrf_secret = os.getenv("VWMS_CSRF_SECRET", "csrf-secret-change-in-prod")
         self.environment = os.getenv("VWMS_ENV", "development").strip().lower()

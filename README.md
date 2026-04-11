@@ -1,4 +1,4 @@
-# ERP VWMS - Virtual Warehouse Management System
+# Stanis VWMS - Virtual Warehouse Management System
 
 [Download Latest Release ZIP](https://github.com/stanwu/saas-erp-vwms/releases/latest)
 
@@ -200,7 +200,7 @@ GitHub Releases can attach a product-only zip bundle built by CI. The release pa
 
 | Variable | Default | Description |
 |------|--------|------|
-| `VWMS_APP_NAME` | `ERP VWMS` | Application display name |
+| `VWMS_APP_NAME` | `Stanis VWMS` | Application display name |
 | `VWMS_SECRET_KEY` | `dev-secret-key-change-in-prod` | Session encryption key, must be changed in production |
 | `VWMS_CSRF_SECRET` | `csrf-secret-change-in-prod` | CSRF signing key, must be changed in production |
 | `VWMS_DATABASE_URL` | `sqlite:///./erp_vwms.db` | Database connection string |
