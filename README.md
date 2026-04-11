@@ -358,16 +358,6 @@ saas-erp-vwms/
 
 The generated zip is written to `dist/`.
 
-### Screenshot Capture
-
-Screenshots in this README were captured after login with local headless Chrome:
-
-```bash
-VWMS_SCREENSHOT_BASE=http://127.0.0.1:8000 /path/to/python-with-playwright scripts/screenshot.py
-```
-
-The script verifies that each protected page is authenticated before capture so screenshots do not accidentally show the login page.
-
 ---
 
 ## License
