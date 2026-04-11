@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ t("partners.title") }} — ERP VWMS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0"><i class="bi bi-handshake me-2"></i>{{ t("partners.title") }}</h4>
+  <a href="/partners/new" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>{{ t("partners.new") }}</a>
+</div>
+
+<form class="mb-3 d-flex gap-2" method="get">
+  <input type="text" name="search" class="form-control" style="max-width:260px"
+         placeholder="{{ t('common.search') }}…" value="{{ search }}">
+  <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search"></i></button>
+</form>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>{{ t("common.name") }}</th>
+          <th>{{ t("partners.type") }}</th>
+          <th>{{ t("partners.contact") }}</th>
+          <th>{{ t("partners.email") }}</th>
+          <th>{{ t("partners.phone") }}</th>
+          <th>{{ t("common.status") }}</th>
+          <th>{{ t("common.actions") }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in partners %}
+        <tr>
+          <td class="fw-semibold">{{ p.name }}</td>
+          <td>
+            {% set type_colors = {"3pl": "primary", "supplier": "info", "both": "purple"} %}
+            <span class="badge bg-{{ type_colors.get(p.partner_type.value, 'secondary') }}">
+              {{ t("partners.type." + p.partner_type.value) }}
+            </span>
+          </td>
+          <td>{{ p.contact_person or "—" }}</td>
+          <td>{{ p.email or "—" }}</td>
+          <td>{{ p.phone or "—" }}</td>
+          <td>
+            {% if p.is_active %}
+              <span class="badge bg-success">{{ t("common.active") }}</span>
+            {% else %}
+              <span class="badge bg-secondary">{{ t("common.inactive") }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="/partners/{{ p.id }}/edit" class="btn btn-sm btn-outline-secondary">
+              <i class="bi bi-pencil"></i>
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">{{ t("common.no_data") }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "partials/pagination.html" %}
+{% endblock %}

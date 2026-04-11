@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}{{ t("dashboard.title") }} — ERP VWMS{% endblock %}
+{% block content %}
+<h4 class="mb-4"><i class="bi bi-speedometer2 me-2"></i>{{ t("dashboard.title") }}</h4>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="card text-bg-primary">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fs-2 fw-bold">{{ product_count }}</div>
+            <div class="small">{{ t("dashboard.active_products") }}</div>
+          </div>
+          <i class="bi bi-box-seam fs-1 opacity-50"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card text-bg-info">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fs-2 fw-bold">{{ total_movements }}</div>
+            <div class="small">{{ t("dashboard.total_movements") }}</div>
+          </div>
+          <i class="bi bi-arrow-left-right fs-1 opacity-50"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card text-bg-{% if low_stock|length > 0 %}danger{% else %}success{% endif %}">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fs-2 fw-bold">{{ low_stock|length }}</div>
+            <div class="small">{{ t("dashboard.low_stock_alerts") }}</div>
+          </div>
+          <i class="bi bi-exclamation-triangle fs-1 opacity-50"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card text-bg-{% if active_loans > 0 %}warning{% else %}success{% endif %}">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fs-2 fw-bold">{{ active_loans }}</div>
+            <div class="small">{{ t("dashboard.active_loans") }}</div>
+          </div>
+          <i class="bi bi-arrow-down-up fs-1 opacity-50"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Low Stock Alerts -->
+  {% if low_stock %}
+  <div class="col-12">
+    <div class="card border-danger">
+      <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-exclamation-triangle me-1"></i>{{ t("dashboard.low_stock_alerts") }}</span>
+        <a href="/stock?low_stock_only=1" class="btn btn-sm btn-outline-light">{{ t("dashboard.view_all") }}</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>{{ t("common.sku") }}</th>
+              <th>{{ t("common.product") }}</th>
+              <th>{{ t("common.warehouse") }}</th>
+              <th>{{ t("common.quantity") }}</th>
+              <th>{{ t("common.reorder_point") }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for product, stock in low_stock %}
+            <tr>
+              <td><a href="/products/{{ product.id }}">{{ product.sku }}</a></td>
+              <td>{{ product.name }}</td>
+              <td>{{ stock.warehouse.name if stock.warehouse else "—" }}</td>
+              <td><span class="badge bg-danger">{{ stock.quantity }}</span></td>
+              <td>{{ product.reorder_point }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Overdue Loans -->
+  {% if overdue_loans %}
+  <div class="col-12">
+    <div class="card border-warning">
+      <div class="card-header bg-warning d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clock-history me-1"></i>{{ t("dashboard.overdue_loans") }}</span>
+        <a href="/loans" class="btn btn-sm btn-outline-dark">{{ t("dashboard.view_all") }}</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>{{ t("loans.loan_number") }}</th>
+              <th>{{ t("common.product") }}</th>
+              <th>{{ t("loans.from_warehouse") }}</th>
+              <th>{{ t("loans.to_warehouse") }}</th>
+              <th>{{ t("loans.expected_return") }}</th>
+              <th>{{ t("loans.qty_borrowed") }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for loan in overdue_loans %}
+            <tr>
+              <td><a href="/loans/{{ loan.id }}">{{ loan.loan_number }}</a></td>
+              <td>{{ loan.product.name if loan.product else "—" }}</td>
+              <td>{{ loan.from_warehouse.name if loan.from_warehouse else "—" }}</td>
+              <td>{{ loan.to_warehouse.name if loan.to_warehouse else "—" }}</td>
+              <td class="text-danger">{{ loan.expected_return_at.strftime("%Y-%m-%d") if loan.expected_return_at else "—" }}</td>
+              <td>{{ loan.quantity_borrowed - loan.quantity_returned }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Recent Movements -->
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clock-history me-1"></i>{{ t("dashboard.recent_movements") }}</span>
+        <a href="/movements" class="btn btn-sm btn-outline-secondary">{{ t("dashboard.view_all") }}</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>{{ t("common.created_at") }}</th>
+              <th>{{ t("common.product") }}</th>
+              <th>{{ t("common.warehouse") }}</th>
+              <th>{{ t("movements.type") }}</th>
+              <th>{{ t("common.quantity") }}</th>
+              <th>{{ t("common.user") }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in recent_movements %}
+            <tr>
+              <td class="text-nowrap small">{{ m.created_at.strftime("%m/%d %H:%M") }}</td>
+              <td><a href="/products/{{ m.product_id }}">{{ m.product.name if m.product else m.product_id }}</a></td>
+              <td>{{ m.warehouse.name if m.warehouse else "—" }}</td>
+              <td><span class="badge bg-secondary">{{ m.movement_type.value }}</span></td>
+              <td>{{ m.quantity }}</td>
+              <td class="small">{{ m.user.username if m.user else "—" }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-3">{{ t("common.no_data") }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

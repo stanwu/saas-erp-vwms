@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ loan.loan_number }} — ERP VWMS{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-4">
+  <a href="/loans" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+  <h4 class="mb-0"><i class="bi bi-arrow-down-up me-2"></i>{{ loan.loan_number }}</h4>
+  {% set badge_colors = {"active": "primary", "partial_returned": "warning", "fully_returned": "success", "cancelled": "secondary"} %}
+  <span class="badge bg-{{ badge_colors.get(loan.status.value, 'secondary') }} ms-1 fs-6">
+    {{ t("loans.status." + loan.status.value) }}
+  </span>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h6 class="card-title text-muted mb-3">{{ "借調資訊" if lang == "zh_TW" else "Loan Info" }}</h6>
+        <dl class="row small mb-0">
+          <dt class="col-sm-5">{{ t("common.product") }}</dt>
+          <dd class="col-sm-7">
+            <a href="/products/{{ loan.product_id }}">{{ loan.product.name if loan.product else "—" }}</a>
+          </dd>
+          <dt class="col-sm-5">{{ t("loans.from_warehouse") }}</dt>
+          <dd class="col-sm-7">
+            <a href="/warehouses/{{ loan.from_warehouse_id }}">{{ loan.from_warehouse.name if loan.from_warehouse else "—" }}</a>
+          </dd>
+          <dt class="col-sm-5">{{ t("loans.to_warehouse") }}</dt>
+          <dd class="col-sm-7">
+            <a href="/warehouses/{{ loan.to_warehouse_id }}">{{ loan.to_warehouse.name if loan.to_warehouse else "—" }}</a>
+          </dd>
+          <dt class="col-sm-5">{{ t("loans.qty_borrowed") }}</dt>
+          <dd class="col-sm-7 fw-bold">{{ loan.quantity_borrowed }}</dd>
+          <dt class="col-sm-5">{{ t("loans.qty_returned") }}</dt>
+          <dd class="col-sm-7">{{ loan.quantity_returned }}</dd>
+          <dt class="col-sm-5">{{ t("loans.expected_return") }}</dt>
+          <dd class="col-sm-7">{{ loan.expected_return_at.strftime("%Y-%m-%d") if loan.expected_return_at else "—" }}</dd>
+          <dt class="col-sm-5">{{ t("loans.actual_return") }}</dt>
+          <dd class="col-sm-7">{{ loan.actual_return_at.strftime("%Y-%m-%d") if loan.actual_return_at else "—" }}</dd>
+          <dt class="col-sm-5">{{ t("common.created_at") }}</dt>
+          <dd class="col-sm-7">{{ loan.created_at.strftime("%Y-%m-%d %H:%M") }}</dd>
+        </dl>
+        {% if loan.note %}
+        <hr><p class="text-muted small mb-0">{{ loan.note }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  {% if loan.status.value in ('active', 'partial_returned') %}
+  <div class="col-md-6">
+    <div class="card border-primary h-100">
+      <div class="card-header bg-primary text-white">
+        <i class="bi bi-arrow-return-left me-1"></i>{{ t("loans.return_action") }}
+      </div>
+      <div class="card-body">
+        <form method="post" action="/loans/{{ loan.id }}/return">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">
+              {{ t("loans.qty_returned") }}
+              <span class="text-muted small">({{ "剩餘" if lang == "zh_TW" else "remaining" }}: {{ loan.quantity_borrowed - loan.quantity_returned }})</span>
+            </label>
+            <input type="number" name="quantity_returned" class="form-control" min="1"
+                   max="{{ loan.quantity_borrowed - loan.quantity_returned }}" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">{{ t("common.note") }}</label>
+            <textarea name="note" class="form-control" rows="2"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-check-lg me-1"></i>{{ t("loans.return_action") }}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Cancel -->
+{% if loan.status.value == 'active' %}
+<form method="post" action="/loans/{{ loan.id }}/cancel"
+      onsubmit="return confirm('{{ t('common.confirm_delete') }}')">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button type="submit" class="btn btn-outline-danger btn-sm">
+    <i class="bi bi-x-circle me-1"></i>{{ t("loans.cancel_action") }}
+  </button>
+</form>
+{% endif %}
+{% endblock %}

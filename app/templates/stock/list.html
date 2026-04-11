@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ t("stock.title") }} — ERP VWMS{% endblock %}
+{% block content %}
+<h4 class="mb-4"><i class="bi bi-grid-3x3-gap me-2"></i>{{ t("stock.title") }}</h4>
+
+<!-- Filters -->
+<form class="mb-3 d-flex flex-wrap gap-2" method="get">
+  <input type="text" name="search" class="form-control" style="max-width:200px"
+         placeholder="{{ t('common.search') }}…" value="{{ search }}">
+  <select name="warehouse_id" class="form-select" style="max-width:200px">
+    <option value="">{{ t("stock.all_warehouses") }}</option>
+    {% for wh in warehouses %}
+    <option value="{{ wh.id }}" {% if selected_warehouse_id == wh.id|string %}selected{% endif %}>{{ wh.name }}</option>
+    {% endfor %}
+  </select>
+  <select name="vw_id" class="form-select" style="max-width:200px">
+    <option value="">{{ t("stock.all_vw") }}</option>
+    {% for vw in virtual_warehouses %}
+    <option value="{{ vw.id }}" {% if selected_vw_id == vw.id|string %}selected{% endif %}>
+      🔵 {{ vw.name }}
+    </option>
+    {% endfor %}
+  </select>
+  <div class="form-check align-self-center ms-1">
+    <input class="form-check-input" type="checkbox" name="low_stock_only" id="low_stock_only" value="1"
+           {% if low_stock_only %}checked{% endif %}>
+    <label class="form-check-label" for="low_stock_only">{{ t("stock.low_stock") }}</label>
+  </div>
+  <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-funnel"></i></button>
+</form>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>{{ t("common.sku") }}</th>
+          <th>{{ t("common.product") }}</th>
+          <th>{{ t("common.category") }}</th>
+          <th>{{ t("common.warehouse") }}</th>
+          <th>{{ t("common.quantity") }}</th>
+          <th>{{ t("common.reorder_point") }}</th>
+          <th>{{ t("common.updated_at") }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in stock_rows %}
+        <tr>
+          <td class="font-monospace small">
+            <a href="/products/{{ row.product.id }}" class="text-decoration-none">{{ row.product.sku }}</a>
+          </td>
+          <td>{{ row.product.name }}</td>
+          <td class="small text-muted">{{ row.product.category.name if row.product.category else "—" }}</td>
+          <td>
+            {% if row.warehouse %}
+              <a href="/warehouses/{{ row.warehouse.id }}">{{ row.warehouse.name }}</a>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if row.quantity < row.product.reorder_point %}
+              <span class="badge bg-danger">{{ row.quantity }}</span>
+            {% else %}
+              {{ row.quantity }}
+            {% endif %}
+          </td>
+          <td class="text-muted small">{{ row.product.reorder_point }}</td>
+          <td class="text-muted small">{{ row.updated_at.strftime("%Y-%m-%d") if row.updated_at else "—" }}</td>
+          <td>
+            <a href="/movements/new?product_id={{ row.product.id }}&warehouse_id={{ row.warehouse_id if row.warehouse_id else '' }}"
+               class="btn btn-xs btn-sm btn-outline-secondary">
+              <i class="bi bi-plus-lg"></i>
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">{{ t("common.no_data") }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "partials/pagination.html" %}
+{% endblock %}

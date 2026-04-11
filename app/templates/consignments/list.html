@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ t("consignments.title") }} — ERP VWMS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0"><i class="bi bi-clipboard-data me-2"></i>{{ t("consignments.title") }}</h4>
+  {% if current_user and current_user.role.value != 'partner' %}
+  <a href="/consignments/new" class="btn btn-primary">
+    <i class="bi bi-plus-lg me-1"></i>{{ t("consignments.new") }}
+  </a>
+  {% endif %}
+</div>
+
+<!-- Filters -->
+<form class="mb-3 d-flex flex-wrap gap-2" method="get">
+  {% if current_user and current_user.role.value != 'partner' %}
+  <select name="partner_id" class="form-select" style="max-width:200px">
+    <option value="">{{ t("common.partner") }}…</option>
+    {% for p in partners %}
+    <option value="{{ p.id }}" {% if selected_partner_id == p.id|string %}selected{% endif %}>{{ p.name }}</option>
+    {% endfor %}
+  </select>
+  {% endif %}
+  <select name="status" class="form-select" style="max-width:180px">
+    <option value="">{{ t("common.status") }}…</option>
+    {% for s in statuses %}
+    <option value="{{ s.value }}" {% if selected_status == s.value %}selected{% endif %}>{{ t("consignments.status." + s.value) }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-funnel"></i></button>
+</form>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>{{ t("consignments.number") }}</th>
+          <th>{{ t("common.partner") }}</th>
+          <th>{{ t("common.warehouse") }}</th>
+          <th>{{ t("consignments.lines") }}</th>
+          <th>{{ t("common.status") }}</th>
+          <th>{{ t("common.created_at") }}</th>
+          <th>{{ t("common.actions") }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in consignments %}
+        <tr>
+          <td><a href="/consignments/{{ c.id }}" class="fw-semibold">{{ c.consignment_number }}</a></td>
+          <td>{{ c.partner.name if c.partner else "—" }}</td>
+          <td>{{ c.warehouse.name if c.warehouse else "—" }}</td>
+          <td><span class="badge bg-info text-dark">{{ c.lines|length }}</span></td>
+          <td>
+            {% set cs_colors = {"active": "primary", "settled": "success", "cancelled": "secondary"} %}
+            <span class="badge bg-{{ cs_colors.get(c.status.value, 'secondary') }}">
+              {{ t("consignments.status." + c.status.value) }}
+            </span>
+          </td>
+          <td class="small text-muted">{{ c.created_at.strftime("%Y-%m-%d") }}</td>
+          <td>
+            <a href="/consignments/{{ c.id }}" class="btn btn-sm btn-outline-secondary">
+              <i class="bi bi-eye"></i>
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">{{ t("common.no_data") }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "partials/pagination.html" %}
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% set is_edit = user is not none %}
+{% block title %}{% if is_edit %}{{ t("common.edit") }} {{ user.username }}{% else %}{{ t("users.new") }}{% endif %} — ERP VWMS{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-4">
+  <a href="/users" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+  <h4 class="mb-0">{% if is_edit %}{{ t("common.edit") }}: {{ user.username }}{% else %}{{ t("users.new") }}{% endif %}</h4>
+</div>
+
+{% if error %}
+<div class="alert alert-danger"><i class="bi bi-exclamation-circle me-1"></i>{{ error }}</div>
+{% endif %}
+
+<div class="card" style="max-width:560px">
+  <div class="card-body">
+    <form method="post" action="{% if is_edit %}/users/{{ user.id }}/edit{% else %}/users/new{% endif %}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">{{ t("auth.username") }} <span class="text-danger">*</span></label>
+        <input type="text" name="username" class="form-control"
+               value="{{ user.username if is_edit else '' }}" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">
+          {% if is_edit %}{{ t("users.new_password") }}{% else %}{{ t("users.password") }} <span class="text-danger">*</span>{% endif %}
+        </label>
+        <input type="password" name="password" class="form-control"
+               {% if not is_edit %}required{% endif %} autocomplete="new-password">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">{{ t("users.role") }}</label>
+        <select name="role" class="form-select" id="role-select">
+          {% for r in roles %}
+          <option value="{{ r.value }}" {% if is_edit and user.role.value == r.value %}selected{% elif not is_edit and r.value == 'staff' %}selected{% endif %}>
+            {{ t("users.role." + r.value) }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Assigned warehouse (warehouse_manager only) -->
+      <div class="mb-3" id="wh-field">
+        <label class="form-label fw-semibold">{{ t("users.assigned_warehouse") }}</label>
+        <select name="assigned_warehouse_id" class="form-select">
+          <option value="">{{ t("common.select") }}</option>
+          {% for wh in warehouses %}
+          <option value="{{ wh.id }}" {% if is_edit and user.assigned_warehouse_id == wh.id %}selected{% endif %}>{{ wh.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Assigned partner (partner role only) -->
+      <div class="mb-3" id="partner-field">
+        <label class="form-label fw-semibold">{{ t("users.assigned_partner") }}</label>
+        <select name="partner_id" class="form-select">
+          <option value="">{{ t("common.select") }}</option>
+          {% for p in partners %}
+          <option value="{{ p.id }}" {% if is_edit and user.partner_id == p.id %}selected{% endif %}>{{ p.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="mb-4">
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" name="is_active" id="is_active"
+                 {% if not is_edit or user.is_active %}checked{% endif %}>
+          <label class="form-check-label" for="is_active">{{ t("common.active") }}</label>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-check-lg me-1"></i>{{ t("common.save") }}
+        </button>
+        <a href="/users" class="btn btn-outline-secondary">{{ t("common.cancel") }}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+// Show/hide warehouse and partner fields based on role selection
+const roleSelect = document.getElementById('role-select');
+const whField = document.getElementById('wh-field');
+const partnerField = document.getElementById('partner-field');
+
+function updateFields() {
+  const role = roleSelect.value;
+  whField.style.display = role === 'warehouse_manager' ? '' : 'none';
+  partnerField.style.display = role === 'partner' ? '' : 'none';
+}
+
+roleSelect.addEventListener('change', updateFields);
+updateFields();
+</script>
+{% endblock %}

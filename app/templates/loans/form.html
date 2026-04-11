@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ t("loans.new") }} — ERP VWMS{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-4">
+  <a href="/loans" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+  <h4 class="mb-0">{{ t("loans.new") }}</h4>
+</div>
+
+{% if error %}
+<div class="alert alert-danger"><i class="bi bi-exclamation-circle me-1"></i>{{ error }}</div>
+{% endif %}
+
+<div class="card" style="max-width:600px">
+  <div class="card-body">
+    <form method="post" action="/loans/new">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">{{ t("common.product") }} <span class="text-danger">*</span></label>
+        <select name="product_id" class="form-select" required>
+          <option value="">{{ t("common.select") }}</option>
+          {% for p in products %}
+          <option value="{{ p.id }}">{{ p.sku }} — {{ p.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ t("loans.from_warehouse") }} <span class="text-danger">*</span></label>
+          <select name="from_warehouse_id" class="form-select" required>
+            <option value="">{{ t("common.select") }}</option>
+            {% for wh in warehouses %}
+            <option value="{{ wh.id }}">{{ wh.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ t("loans.to_warehouse") }} <span class="text-danger">*</span></label>
+          <select name="to_warehouse_id" class="form-select" required>
+            <option value="">{{ t("common.select") }}</option>
+            {% for wh in warehouses %}
+            <option value="{{ wh.id }}">{{ wh.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ t("loans.qty_borrowed") }} <span class="text-danger">*</span></label>
+          <input type="number" name="quantity" class="form-control" min="1" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ t("loans.expected_return") }}</label>
+          <input type="date" name="expected_return_at" class="form-control">
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label fw-semibold">{{ t("common.note") }}</label>
+        <textarea name="note" class="form-control" rows="2"></textarea>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-check-lg me-1"></i>{{ t("common.save") }}
+        </button>
+        <a href="/loans" class="btn btn-outline-secondary">{{ t("common.cancel") }}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

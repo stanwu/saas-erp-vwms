@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% set is_edit = partner is not none %}
+{% block title %}{% if is_edit %}{{ t("common.edit") }} {{ partner.name }}{% else %}{{ t("partners.new") }}{% endif %} — ERP VWMS{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-4">
+  <a href="/partners" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+  <h4 class="mb-0">{% if is_edit %}{{ t("common.edit") }}: {{ partner.name }}{% else %}{{ t("partners.new") }}{% endif %}</h4>
+</div>
+
+{% if error %}
+<div class="alert alert-danger"><i class="bi bi-exclamation-circle me-1"></i>{{ error }}</div>
+{% endif %}
+
+<div class="card" style="max-width:560px">
+  <div class="card-body">
+    <form method="post" action="{% if is_edit %}/partners/{{ partner.id }}/edit{% else %}/partners/new{% endif %}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">{{ t("common.name") }} <span class="text-danger">*</span></label>
+        <input type="text" name="name" class="form-control" value="{{ partner.name if is_edit else '' }}" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">{{ t("partners.type") }}</label>
+        <select name="partner_type" class="form-select">
+          <option value="3pl" {% if is_edit and partner.partner_type.value == '3pl' %}selected{% endif %}>{{ t("partners.type.3pl") }}</option>
+          <option value="supplier" {% if is_edit and partner.partner_type.value == 'supplier' %}selected{% endif %}>{{ t("partners.type.supplier") }}</option>
+          <option value="both" {% if is_edit and partner.partner_type.value == 'both' %}selected{% endif %}>{{ t("partners.type.both") }}</option>
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">{{ t("partners.contact") }}</label>
+        <input type="text" name="contact_person" class="form-control"
+               value="{{ partner.contact_person if is_edit and partner.contact_person else '' }}">
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ t("partners.email") }}</label>
+          <input type="email" name="email" class="form-control"
+                 value="{{ partner.email if is_edit and partner.email else '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ t("partners.phone") }}</label>
+          <input type="text" name="phone" class="form-control"
+                 value="{{ partner.phone if is_edit and partner.phone else '' }}">
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" name="is_active" id="is_active"
+                 {% if not is_edit or partner.is_active %}checked{% endif %}>
+          <label class="form-check-label" for="is_active">{{ t("common.active") }}</label>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-check-lg me-1"></i>{{ t("common.save") }}
+        </button>
+        <a href="/partners" class="btn btn-outline-secondary">{{ t("common.cancel") }}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

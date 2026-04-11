@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — ERP VWMS{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-4">
+  <a href="/products" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+  <h4 class="mb-0"><i class="bi bi-box-seam me-2"></i>{{ product.name }}</h4>
+  <a href="/products/{{ product.id }}/edit" class="btn btn-sm btn-outline-secondary ms-auto">
+    <i class="bi bi-pencil me-1"></i>{{ t("common.edit") }}
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-5">
+    <div class="card h-100">
+      <div class="card-body">
+        <h6 class="card-title text-muted mb-3">{{ "品項資訊" if lang == "zh_TW" else "Product Info" }}</h6>
+        <dl class="row mb-0 small">
+          <dt class="col-sm-5">{{ t("common.sku") }}</dt>
+          <dd class="col-sm-7 font-monospace">{{ product.sku }}</dd>
+          <dt class="col-sm-5">{{ t("common.category") }}</dt>
+          <dd class="col-sm-7">{{ product.category.name if product.category else "—" }}</dd>
+          <dt class="col-sm-5">{{ t("common.unit") }}</dt>
+          <dd class="col-sm-7">{{ product.unit }}</dd>
+          <dt class="col-sm-5">{{ t("common.cost_price") }}</dt>
+          <dd class="col-sm-7">${{ "%.2f"|format(product.cost_price) }}</dd>
+          <dt class="col-sm-5">{{ t("common.reorder_point") }}</dt>
+          <dd class="col-sm-7">{{ product.reorder_point }}</dd>
+          <dt class="col-sm-5">{{ t("products.expiry_warning_days") }}</dt>
+          <dd class="col-sm-7">{{ product.expiry_warning_days }} {{ "天" if lang == "zh_TW" else "days" }}</dd>
+          <dt class="col-sm-5">{{ t("products.expiration_date") }}</dt>
+          <dd class="col-sm-7">
+            {% if product.expiration_date %}
+              {{ product.expiration_date.strftime("%Y-%m-%d") }}
+              {% if product.expiry_status == "expired" %}
+                <span class="badge bg-danger ms-1">{{ t("products.expired") }}</span>
+              {% elif product.expiry_status == "expiring_soon" %}
+                <span class="badge bg-warning text-dark ms-1">{{ t("products.expiring_soon") }}</span>
+              {% endif %}
+            {% else %}
+              —
+            {% endif %}
+          </dd>
+          <dt class="col-sm-5">{{ t("products.storage_method") }}</dt>
+          <dd class="col-sm-7">{{ product.storage_method or "—" }}</dd>
+          <dt class="col-sm-5">{{ t("common.status") }}</dt>
+          <dd class="col-sm-7">
+            {% if product.is_active %}
+              <span class="badge bg-success">{{ t("common.active") }}</span>
+            {% else %}
+              <span class="badge bg-secondary">{{ t("common.inactive") }}</span>
+            {% endif %}
+          </dd>
+        </dl>
+        {% if product.description %}
+        <hr><p class="text-muted small mb-0">{{ product.description }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <div class="card h-100">
+      <div class="card-header">{{ "各倉庫庫存" if lang == "zh_TW" else "Stock by Warehouse" }}</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>{{ t("common.warehouse") }}</th>
+              <th>{{ t("common.quantity") }}</th>
+              <th>{{ t("common.updated_at") }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for sl in stock_levels %}
+            <tr>
+              <td>{{ sl.warehouse.name if sl.warehouse else "—" }}</td>
+              <td class="{% if sl.quantity < product.reorder_point %}stock-low{% endif %}">{{ sl.quantity }}</td>
+              <td class="small text-muted">{{ sl.updated_at.strftime("%Y-%m-%d %H:%M") }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-center text-muted py-3">{{ t("common.no_data") }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Movements -->
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>{{ t("dashboard.recent_movements") }}</span>
+    <a href="/movements?product_id={{ product.id }}" class="btn btn-sm btn-outline-secondary">{{ t("dashboard.view_all") }}</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>{{ t("common.created_at") }}</th>
+          <th>{{ t("common.warehouse") }}</th>
+          <th>{{ t("movements.type") }}</th>
+          <th>{{ t("common.quantity") }}</th>
+          <th>{{ t("common.note") }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in recent_movements %}
+        <tr>
+          <td class="small">{{ m.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+          <td>{{ m.warehouse.name if m.warehouse else "—" }}</td>
+          <td><span class="badge bg-secondary">{{ m.movement_type.value }}</span></td>
+          <td>{{ m.quantity }}</td>
+          <td class="small text-muted">{{ m.note or "—" }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-3">{{ t("common.no_data") }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

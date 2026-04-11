@@ -1,0 +1,20 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: erp-vwms-web
+    ports:
+      - "8002:8000"
+    environment:
+      VWMS_SECRET_KEY: change-me-in-production
+      VWMS_CSRF_SECRET: change-me-in-production
+      VWMS_DATABASE_URL: sqlite:////data/erp_vwms.db
+      VWMS_ADMIN_USERNAME: admin
+      VWMS_ADMIN_PASSWORD: admin@12345
+    volumes:
+      - erp_vwms_data:/data
+    restart: unless-stopped
+
+volumes:
+  erp_vwms_data:

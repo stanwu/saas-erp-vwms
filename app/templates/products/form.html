@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% set is_edit = product is not none %}
+{% block title %}{% if is_edit %}{{ t("common.edit") }} {{ product.name }}{% else %}{{ t("products.new") }}{% endif %} — ERP VWMS{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-4">
+  <a href="/products" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+  <h4 class="mb-0">{% if is_edit %}{{ t("common.edit") }}: {{ product.name }}{% else %}{{ t("products.new") }}{% endif %}</h4>
+</div>
+
+{% if error %}
+<div class="alert alert-danger"><i class="bi bi-exclamation-circle me-1"></i>{{ error }}</div>
+{% endif %}
+
+<div class="card" style="max-width:600px">
+  <div class="card-body">
+    <form method="post" action="{% if is_edit %}/products/{{ product.id }}/edit{% else %}/products/new{% endif %}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ t("common.sku") }} <span class="text-danger">*</span></label>
+          <input type="text" name="sku" class="form-control font-monospace"
+                 value="{{ product.sku if is_edit else '' }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ t("common.name") }} <span class="text-danger">*</span></label>
+          <input type="text" name="name" class="form-control"
+                 value="{{ product.name if is_edit else '' }}" required>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">{{ t("common.description") }}</label>
+          <textarea name="description" class="form-control" rows="2">{{ product.description if is_edit and product.description else '' }}</textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ t("common.category") }}</label>
+          <select name="category_id" class="form-select">
+            <option value="">{{ t("common.select") }}</option>
+            {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if is_edit and product.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ t("common.unit") }}</label>
+          <input type="text" name="unit" class="form-control"
+                 value="{{ product.unit if is_edit else 'pcs' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ t("common.cost_price") }}</label>
+          <div class="input-group">
+            <span class="input-group-text">$</span>
+            <input type="number" name="cost_price" class="form-control" min="0" step="0.01"
+                   value="{{ product.cost_price if is_edit else '0' }}">
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ t("common.reorder_point") }}</label>
+          <input type="number" name="reorder_point" class="form-control" min="0"
+                 value="{{ product.reorder_point if is_edit else '0' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ t("products.expiry_warning_days") }}</label>
+          <div class="input-group">
+            <input type="number" name="expiry_warning_days" class="form-control" min="0"
+                   value="{{ product.expiry_warning_days if is_edit else '0' }}">
+            <span class="input-group-text">{{ "天" if lang == "zh_TW" else "days" }}</span>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ t("products.expiration_date") }}</label>
+          <input type="date" name="expiration_date" class="form-control"
+                 value="{{ product.expiration_date.isoformat() if is_edit and product.expiration_date else '' }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">{{ t("products.storage_method") }}</label>
+          <input type="text" name="storage_method" class="form-control"
+                 placeholder="{{ t('products.storage_method_placeholder') }}"
+                 value="{{ product.storage_method if is_edit and product.storage_method else '' }}">
+        </div>
+        <div class="col-12">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" name="is_active" id="is_active"
+                   {% if not is_edit or product.is_active %}checked{% endif %}>
+            <label class="form-check-label" for="is_active">{{ t("common.active") }}</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-check-lg me-1"></i>{{ t("common.save") }}
+        </button>
+        <a href="/products" class="btn btn-outline-secondary">{{ t("common.cancel") }}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

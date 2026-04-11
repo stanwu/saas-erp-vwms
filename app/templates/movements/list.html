@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ t("movements.title") }} — ERP VWMS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0"><i class="bi bi-arrow-left-right me-2"></i>{{ t("movements.title") }}</h4>
+  <a href="/movements/new" class="btn btn-primary">
+    <i class="bi bi-plus-lg me-1"></i>{{ t("movements.new") }}
+  </a>
+</div>
+
+<!-- Filters -->
+<form class="mb-3 d-flex flex-wrap gap-2" method="get">
+  <select name="warehouse_id" class="form-select" style="max-width:200px">
+    <option value="">{{ t("stock.all_warehouses") }}</option>
+    {% for wh in warehouses %}
+    <option value="{{ wh.id }}" {% if selected_warehouse_id == wh.id|string %}selected{% endif %}>{{ wh.name }}</option>
+    {% endfor %}
+  </select>
+  <select name="movement_type" class="form-select" style="max-width:200px">
+    <option value="">{{ t("movements.type") }}…</option>
+    {% for mt in movement_types %}
+    <option value="{{ mt.value }}" {% if selected_type == mt.value %}selected{% endif %}>{{ mt.value }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-funnel"></i></button>
+</form>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover table-sm mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>{{ t("common.created_at") }}</th>
+          <th>{{ t("common.product") }}</th>
+          <th>{{ t("common.warehouse") }}</th>
+          <th>{{ t("movements.type") }}</th>
+          <th>{{ t("common.quantity") }}</th>
+          <th>{{ t("common.user") }}</th>
+          <th>{{ t("common.note") }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in movements %}
+        <tr>
+          <td class="text-nowrap small">{{ m.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+          <td>
+            <a href="/products/{{ m.product_id }}" class="text-decoration-none">
+              {{ m.product.name if m.product else m.product_id }}
+            </a>
+          </td>
+          <td>{{ m.warehouse.name if m.warehouse else "—" }}</td>
+          <td>
+            {% set mt_colors = {"in": "success", "out": "danger", "adjust_add": "info", "adjust_sub": "warning",
+                                "transfer_in": "primary", "transfer_out": "secondary",
+                                "loan_out": "warning", "loan_return": "success",
+                                "consign_in": "info", "consign_out": "secondary"} %}
+            <span class="badge bg-{{ mt_colors.get(m.movement_type.value, 'secondary') }}">
+              {{ m.movement_type.value }}
+            </span>
+          </td>
+          <td>{{ m.quantity }}</td>
+          <td class="small">{{ m.user.username if m.user else "—" }}</td>
+          <td class="small text-muted">{{ m.note or "—" }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">{{ t("common.no_data") }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "partials/pagination.html" %}
+{% endblock %}

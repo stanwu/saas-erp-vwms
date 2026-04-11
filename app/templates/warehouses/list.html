@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ t("warehouses.title") }} — ERP VWMS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0"><i class="bi bi-building me-2"></i>{{ t("warehouses.title") }}</h4>
+  <a href="/warehouses/new" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>{{ t("warehouses.new") }}</a>
+</div>
+
+<!-- Search -->
+<form class="mb-3 d-flex gap-2" method="get">
+  <input type="text" name="search" class="form-control" style="max-width:260px" placeholder="{{ t('common.search') }}…" value="{{ search }}">
+  <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search"></i></button>
+</form>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>{{ t("common.name") }}</th>
+          <th>{{ t("common.location") }}</th>
+          <th>{{ t("warehouses.type") }}</th>
+          <th>{{ t("warehouses.parent") }}</th>
+          <th>{{ t("warehouses.children") }}</th>
+          <th>{{ t("common.status") }}</th>
+          <th>{{ t("common.actions") }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for wh in warehouses %}
+        <tr>
+          <td><a href="/warehouses/{{ wh.id }}" class="fw-semibold text-decoration-none">{{ wh.name }}</a></td>
+          <td>{{ wh.location or "—" }}</td>
+          <td>
+            {% if wh.warehouse_type.value == "physical" %}
+              <span class="badge bg-primary">{{ t("warehouses.type.physical") }}</span>
+            {% else %}
+              <span class="badge bg-secondary">{{ t("warehouses.type.virtual_node") }}</span>
+            {% endif %}
+          </td>
+          <td>{{ wh.parent.name if wh.parent else "—" }}</td>
+          <td>
+            {% if wh.children %}
+              <span class="badge bg-info text-dark">{{ wh.children|length }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if wh.is_active %}
+              <span class="badge bg-success">{{ t("common.active") }}</span>
+            {% else %}
+              <span class="badge bg-secondary">{{ t("common.inactive") }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="/warehouses/{{ wh.id }}/edit" class="btn btn-sm btn-outline-secondary">
+              <i class="bi bi-pencil"></i>
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">{{ t("common.no_data") }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "partials/pagination.html" %}
+{% endblock %}

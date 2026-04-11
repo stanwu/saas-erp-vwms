@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}{{ warehouse.name }} — ERP VWMS{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-4">
+  <a href="/warehouses" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+  <h4 class="mb-0"><i class="bi bi-building me-2"></i>{{ warehouse.name }}</h4>
+  <a href="/warehouses/{{ warehouse.id }}/edit" class="btn btn-sm btn-outline-secondary ms-auto">
+    <i class="bi bi-pencil me-1"></i>{{ t("common.edit") }}
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h6 class="card-title text-muted mb-3">{{ "倉庫資訊" if lang == "zh_TW" else "Warehouse Info" }}</h6>
+        <dl class="row mb-0">
+          <dt class="col-sm-5">{{ t("common.location") }}</dt>
+          <dd class="col-sm-7">{{ warehouse.location or "—" }}</dd>
+          <dt class="col-sm-5">{{ t("warehouses.type") }}</dt>
+          <dd class="col-sm-7">
+            {% if warehouse.warehouse_type.value == "physical" %}
+              <span class="badge bg-primary">{{ t("warehouses.type.physical") }}</span>
+            {% else %}
+              <span class="badge bg-secondary">{{ t("warehouses.type.virtual_node") }}</span>
+            {% endif %}
+          </dd>
+          <dt class="col-sm-5">{{ t("warehouses.parent") }}</dt>
+          <dd class="col-sm-7">
+            {% if warehouse.parent %}
+              <a href="/warehouses/{{ warehouse.parent_id }}">{{ warehouse.parent.name }}</a>
+            {% else %}—{% endif %}
+          </dd>
+          <dt class="col-sm-5">{{ t("warehouses.capacity") }}</dt>
+          <dd class="col-sm-7">{{ warehouse.capacity or "∞" }}</dd>
+          <dt class="col-sm-5">{{ t("common.status") }}</dt>
+          <dd class="col-sm-7">
+            {% if warehouse.is_active %}
+              <span class="badge bg-success">{{ t("common.active") }}</span>
+            {% else %}
+              <span class="badge bg-secondary">{{ t("common.inactive") }}</span>
+            {% endif %}
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  {% if children %}
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h6 class="card-title text-muted mb-3">{{ t("warehouses.children") }}</h6>
+        <ul class="list-group list-group-flush">
+          {% for child in children %}
+          <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <a href="/warehouses/{{ child.id }}"><i class="bi bi-building-fill-down me-2"></i>{{ child.name }}</a>
+            {% if child.is_active %}
+              <span class="badge bg-success">{{ t("common.active") }}</span>
+            {% else %}
+              <span class="badge bg-secondary">{{ t("common.inactive") }}</span>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Stock Summary -->
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-grid-3x3-gap me-1"></i>{{ t("stock.title") }}</span>
+    <a href="/stock?warehouse_id={{ warehouse.id }}" class="btn btn-sm btn-outline-secondary">{{ t("dashboard.view_all") }}</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>{{ t("common.sku") }}</th>
+          <th>{{ t("common.product") }}</th>
+          <th>{{ t("common.quantity") }}</th>
+          <th>{{ t("common.unit") }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in stock_summary %}
+        <tr>
+          <td>{{ row.product.sku if row.product else "—" }}</td>
+          <td>{{ row.product.name if row.product else "—" }}</td>
+          <td class="{% if row.product and row.quantity < row.product.reorder_point %}stock-low{% endif %}">{{ row.quantity }}</td>
+          <td>{{ row.product.unit if row.product else "—" }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-center text-muted py-3">{{ t("common.no_data") }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
